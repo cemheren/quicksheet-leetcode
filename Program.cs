@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -48,26 +48,24 @@ static class Program
                 }
                 else if (type == "activate")
                 {
+                    string id = msg["id"]?.GetValue<string>() ?? "";
+
                     var paramsNode = msg["params"] as JsonArray;
                     string param = paramsNode?.Count > 0
                         ? paramsNode[0]?.GetValue<string>() ?? ""
                         : (msg["params"]?.GetValue<string>() ?? "");
 
-                    var cells = HandleCommand(param.Trim());
-                    foreach (var cell in cells)
+                    var cellOutputs = HandleCommand(param.Trim());
+                    var cells = cellOutputs.Select(cell => new { r = cell.Row, c = cell.Col, v = cell.Value }).ToArray();
+                    Console.WriteLine(JsonSerializer.Serialize(new
                     {
-                        Console.WriteLine(JsonSerializer.Serialize(new
-                        {
-                            type = "write",
-                            id = Guid.NewGuid().ToString("N")[..8],
-                            r = cell.Row,
-                            c = cell.Col,
-                            v = cell.Value
-                        }));
-                    }
+                        type = "write",
+                        id,
+                        cells
+                    }));
                 }
             }
-            catch { /* Malformed input — ignore */ }
+            catch { /* Malformed input - ignore */ }
         }
     }
 
@@ -91,7 +89,6 @@ static class Program
         return GetProblemBySlug(param);
     }
 
-    // Bootstrap cookies (grab csrftoken from leetcode.com home)
     static void Bootstrap()
     {
         if (_bootstrapped) return;
@@ -102,7 +99,7 @@ static class Program
             Http.Send(req).Content.ReadAsStringAsync().GetAwaiter().GetResult();
             _bootstrapped = true;
         }
-        catch { _bootstrapped = true; /* proceed without cookies */ }
+        catch { _bootstrapped = true; }
     }
 
     static string? GetCsrf()
@@ -142,7 +139,7 @@ static class Program
             double acc = ques?["acRate"]?.GetValue<double>() ?? 0;
 
             return [
-                new(0, 0, $"📅 Daily — {date}"),
+                new(0, 0, $"\ud83d\udcc5 Daily - {date}"),
                 new(1, 0, $"#{num}"),
                 new(1, 1, title),
                 new(1, 2, DiffLabel(diff)),
@@ -215,7 +212,7 @@ static class Program
 
             var rows = new List<CellOutput>
             {
-                new(0, 0, $"👤 {username}"),
+                new(0, 0, $"\ud83d\udc64 {username}"),
             };
             if (!string.IsNullOrEmpty(name))
                 rows.Add(new(0, 1, name));
@@ -224,9 +221,9 @@ static class Program
 
             rows.AddRange([
                 new(1, 0, $"Total solved: {total}"),
-                new(2, 0, $"🟢 Easy:   {easy}"),
-                new(2, 1, $"🟡 Medium: {medium}"),
-                new(2, 2, $"🔴 Hard:   {hard}"),
+                new(2, 0, $"\ud83d\udfe2 Easy:   {easy}"),
+                new(2, 1, $"\ud83d\udfe1 Medium: {medium}"),
+                new(2, 2, $"\ud83d\udd34 Hard:   {hard}"),
                 new(3, 0, $"https://leetcode.com/{username}/"),
             ]);
             return rows;
@@ -237,7 +234,6 @@ static class Program
         }
     }
 
-    // Fetch & cache the public problem list
     static List<ProblemInfo>? GetProblemsCache()
     {
         if (_problemCache != null && DateTime.UtcNow - _cacheTime < CacheTtl)
@@ -282,24 +278,24 @@ static class Program
 
     static string DiffLabel(string diff) => diff switch
     {
-        "Easy"   => "🟢 Easy",
-        "Medium" => "🟡 Medium",
-        "Hard"   => "🔴 Hard",
+        "Easy"   => "\ud83d\udfe2 Easy",
+        "Medium" => "\ud83d\udfe1 Medium",
+        "Hard"   => "\ud83d\udd34 Hard",
         _        => diff
     };
 
-    static List<CellOutput> ErrorRow(string msg) => [new(0, 0, $"⚠ {msg}")];
+    static List<CellOutput> ErrorRow(string msg) => [new(0, 0, $"\u26a0 {msg}")];
 
     static List<CellOutput> UsageRows() =>
     [
-        new(0, 0, "📚 QuickSheet LeetCode"),
+        new(0, 0, "\ud83d\udcda QuickSheet LeetCode"),
         new(1, 0, "Usage: lc: <command>"),
         new(2, 0, ""),
         new(3, 0, "Commands:"),
-        new(4, 0, "  lc: daily          — today's daily challenge"),
-        new(5, 0, "  lc: <number>       — problem by number (e.g. lc: 1)"),
-        new(6, 0, "  lc: <slug>         — problem by slug"),
-        new(7, 0, "  lc: stats <user>   — user solve statistics"),
-        new(8, 0, "  lc: help           — this help text"),
+        new(4, 0, "  lc: daily          - today's daily challenge"),
+        new(5, 0, "  lc: <number>       - problem by number (e.g. lc: 1)"),
+        new(6, 0, "  lc: <slug>         - problem by slug"),
+        new(7, 0, "  lc: stats <user>   - user solve statistics"),
+        new(8, 0, "  lc: help           - this help text"),
     ];
 }
