@@ -1,0 +1,14 @@
+{
+  "name": "quicksheet-leetcode",
+  "version": "1.0.0",
+  "description": "LeetCode in QuickSheet — daily challenge, problem lookup, user stats",
+  "entry": "QuickSheetLeetCode.csproj",
+  "prefix": "lc:",
+  "author": "cemheren",
+  "params": [
+    {
+      "name": "command",
+      "description": "daily | <problem number> | <slug> | stats <username>"
+    }
+  ]
+}
