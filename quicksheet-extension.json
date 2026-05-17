@@ -1,14 +1,14 @@
-{
-  "name": "quicksheet-leetcode",
-  "version": "1.0.0",
-  "description": "LeetCode in QuickSheet — daily challenge, problem lookup, user stats",
-  "entry": "QuickSheetLeetCode.csproj",
-  "prefix": "lc:",
-  "author": "cemheren",
-  "params": [
-    {
-      "name": "command",
-      "description": "daily | <problem number> | <slug> | stats <username>"
-    }
-  ]
+﻿{
+    "name":  "quicksheet-leetcode",
+    "version":  "1.0.1",
+    "description":  "LeetCode in QuickSheet â€” daily challenge, problem lookup, user stats",
+    "entry":  "dotnet run --project QuickSheetLeetCode.csproj",
+    "prefix":  "lc:",
+    "author":  "cemheren",
+    "params":  [
+                   {
+                       "name":  "command",
+                       "description":  "daily | \u003cproblem number\u003e | \u003cslug\u003e | stats \u003cusername\u003e"
+                   }
+               ]
 }
