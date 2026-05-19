@@ -13,7 +13,7 @@
 ## Install
 
 ```bash
-git clone https://github.com/cemheren/quicksheet-leetcode
+git clone https://github.com/Deskworks/quicksheet-leetcode
 cd quicksheet-leetcode
 dotnet build -c Release
 ```
